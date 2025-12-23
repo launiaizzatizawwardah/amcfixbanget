@@ -1,59 +1,166 @@
+import 'dart:convert';
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
-import '/pages/widget/dialog_success.dart'; // pastikan path ini sesuai
-import '/routes/app_routes.dart'; // ✅ untuk AppRoutes.home1
+import 'package:get_storage/get_storage.dart';
+import 'package:http/http.dart' as http;
+import '/pages/widget/dialog_success.dart';
 
 class PendaftaranController extends GetxController {
+  // ================= FORM STATE =================
   var selectedPasien = ''.obs;
   var tanggal = Rxn<DateTime>();
   var poli = ''.obs;
   var dokter = ''.obs;
   var kuota = 0.obs;
 
-  // 🔹 Data pasien gabung nama + RM
+  // ================= PASIEN =================
   final pasienList = [
-    {'nama': 'Launia Izzati', 'rm': '101523789'},
-    {'nama': 'Dewi Anggraini', 'rm': '101523790'},
-    {'nama': 'Rizky Pratama', 'rm': '101523791'},
+    {'nama': 'tes', 'rm': '10000001'},
+    {'nama': 'Sekar Grace Herlia', 'rm': '10027878'},
+    {'nama': 'NANANG SETIAWAN', 'rm': '10154280'},
   ];
 
-  // 🔹 Data Poli & Dokter (lokal)
-  final poliList = ['IPD', 'Anak', 'Gigi', 'Umum'];
+  // ================= POLI =================
+  final poliList = [
+    "Klinik Penyakit Dalam",
+    "Klinik Jantung",
+    "Klinik Kulit & Kelamin",
+    "Klinik Kebidanan & Kandungan",
+    "Klinik Anak",
+    "Klinik Mata",
+    "Klinik Neurologi",
+    "Klinik Psikiatri",
+    "Klinik THT",
+    "Klinik Orthopaedi",
+    "Klinik Paru",
+    "Klinik Bedah",
+    "Klinik Bedah Anak",
+    "Klinik Gigi",
+    "Klinik Umum",
+  ];
 
-  final dokterMap = {
-    'IPD': [
-      {'nama': 'dr. Joko, ST', 'jam': '08.00 - 12.00', 'kuota': 8},
-      {'nama': 'dr. Rina, SpA', 'jam': '13.00 - 16.00', 'kuota': 5},
-    ],
-    'Anak': [
-      {'nama': 'dr. Budi, SpA', 'jam': '09.00 - 12.00', 'kuota': 10},
-    ],
-    'Gigi': [
-      {'nama': 'drg. Sinta', 'jam': '08.00 - 14.00', 'kuota': 7},
-    ],
-    'Umum': [
-      {'nama': 'dr. Andi', 'jam': '07.00 - 11.00', 'kuota': 4},
-    ],
+  // ================= API =================
+  final baseUrl = "http://172.16.24.49:7100/api";
+  final box = GetStorage();
+
+  var isLoadingDokter = false.obs;
+
+  // ================= DATA DOKTER =================
+  RxList<Map<String, dynamic>> dokterAll = <Map<String, dynamic>>[].obs;
+  RxList<Map<String, dynamic>> dokterFiltered = <Map<String, dynamic>>[].obs;
+
+  // ================= POLI MAPPING =================
+  final Map<String, String> poliMapping = {
+    "Klinik Penyakit Dalam": "Penyakit Dalam",
+    "Klinik Jantung": "Jantung & Pembuluh Darah",
+    "Klinik Kulit & Kelamin": "Kulit & Kelamin",
+    "Klinik Kebidanan & Kandungan": "Kebidanan & Kandungan",
+    "Klinik Anak": "Anak",
+    "Klinik Mata": "Mata",
+    "Klinik Neurologi": "Neurologi (Syaraf)",
+    "Klinik Psikiatri": "Psikiatri",
+    "Klinik THT": "THT",
+    "Klinik Orthopaedi": "Orthopaedi",
+    "Klinik Paru": "Paru",
+    "Klinik Bedah": "Bedah",
+    "Klinik Bedah Anak": "Bedah Anak",
+    "Klinik Gigi": "Gigi Umum",
+    "Klinik Umum": "Klinik Umum",
   };
 
-  // Getter dinamis dokter berdasarkan poli
-  List<Map<String, dynamic>> get dokterList => dokterMap[poli.value] ?? [];
+  @override
+  void onInit() {
+    super.onInit();
+    fetchDokter();
+  }
 
-  // 🔹 Ketika user pilih dokter, cari kuota-nya
-  void pilihDokter(String? namaDokter) {
-    dokter.value = namaDokter ?? '';
-    if (dokter.value.isNotEmpty) {
-      final data = dokterList.firstWhere(
-        (d) => d['nama'] == dokter.value,
-        orElse: () => {'kuota': 0},
+  // ================= FETCH DOKTER =================
+  Future<void> fetchDokter() async {
+    try {
+      isLoadingDokter.value = true;
+
+      final token = box.read("token");
+      final res = await http.get(
+        Uri.parse("$baseUrl/poli-dokter"),
+        headers: {"Authorization": "Key $token"},
       );
-      kuota.value = data['kuota'] ?? 0;
-    } else {
-      kuota.value = 0;
+
+      final decoded = jsonDecode(res.body);
+      final List data = decoded['data'];
+
+      dokterAll.value = data.map<Map<String, dynamic>>((e) {
+        // ambil jam pertama yang tersedia
+        String jam = '-';
+        for (final h in [
+          'senin',
+          'selasa',
+          'rabu',
+          'kamis',
+          'jumat',
+          'sabtu',
+          'minggu'
+        ]) {
+          if (e[h] != null && e[h] != '-') {
+            jam = e[h];
+            break;
+          }
+        }
+
+        return {
+          'nama': e['nama'], // ✅ sesuai API
+          'poli': e['nama_poli'],
+          'jam': jam,
+          'kuota': 10, // 🔥 dummy aman
+        };
+      }).toList();
+
+      dokterFiltered.clear();
+    } catch (e) {
+      Get.snackbar(
+        'Error',
+        'Gagal memuat dokter',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    } finally {
+      isLoadingDokter.value = false;
     }
   }
 
-  // 🔹 Pilih tanggal periksa
+  // ================= FILTER POLI =================
+  void filterDokterByPoli(String poliUI) {
+    poli.value = poliUI;
+    dokter.value = '';
+    kuota.value = 0;
+
+    final poliAPI = poliMapping[poliUI] ?? poliUI;
+
+    dokterFiltered.value = dokterAll.where((d) {
+      return d['poli'].toString().toLowerCase().trim() ==
+          poliAPI.toLowerCase().trim();
+    }).toList();
+  }
+
+  // ================= GETTER UI =================
+  List<Map<String, dynamic>> get dokterList => dokterFiltered;
+
+  // ================= PILIH DOKTER =================
+  void pilihDokter(String? val) {
+    if (val == null) {
+      dokter.value = '';
+      kuota.value = 0;
+      return;
+    }
+
+    final dok = dokterList.firstWhere(
+      (d) => '${d['nama']} (${d['jam']})' == val,
+      orElse: () => {'kuota': 0},
+    );
+
+    dokter.value = val;
+    kuota.value = dok['kuota'] ?? 0;
+  }
+
+  // ================= TANGGAL =================
   void pilihTanggal(BuildContext context) async {
     final picked = await showDatePicker(
       context: context,
@@ -64,7 +171,7 @@ class PendaftaranController extends GetxController {
     if (picked != null) tanggal.value = picked;
   }
 
-  // 🔹 Validasi dan submit form
+  // ================= SUBMIT =================
   void submitForm(BuildContext context) {
     if (selectedPasien.isEmpty ||
         tanggal.value == null ||
@@ -74,20 +181,19 @@ class PendaftaranController extends GetxController {
         'Peringatan',
         'Mohon lengkapi semua data!',
         snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.redAccent.withOpacity(0.8),
-        colorText: Colors.white,
       );
-    } else if (kuota.value <= 0) {
+      return;
+    }
+
+    if (kuota.value <= 0) {
       Get.snackbar(
         'Kuota Habis',
-        'Kuota untuk dokter ini sudah penuh!',
+        'Kuota dokter penuh',
         snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.orangeAccent.withOpacity(0.8),
-        colorText: Colors.white,
       );
-    } else {
-      // ✅ Tampilkan popup sukses
-      showSuccessDialog(context, selectedPasien.value);
+      return;
     }
+
+    showSuccessDialog(context, selectedPasien.value);
   }
 }

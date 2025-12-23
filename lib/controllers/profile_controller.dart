@@ -7,7 +7,10 @@ class ProfileController extends GetxController {
   final box = GetStorage();
   final baseUrl = "http://172.16.24.137:8080/api";
 
-  // DATA PROFIL AKTIF
+  // 🔥 LOADING STATE (INI YANG TADI BIKIN MACET)
+  final isLoading = true.obs;
+
+  // ================= DATA PROFIL =================
   RxString nama = "".obs;
   RxString rm = "".obs;
   RxString alamat = "".obs;
@@ -15,8 +18,8 @@ class ProfileController extends GetxController {
   RxString sex = "".obs;
   RxString wa = "".obs;
 
-  // LIST NOMOR PASIEN DARI API
-  var pasienList = [].obs;
+  // ================= LIST PASIEN =================
+  var pasienList = <Map<String, dynamic>>[].obs;
 
   @override
   void onInit() {
@@ -25,11 +28,28 @@ class ProfileController extends GetxController {
   }
 
   // =====================================================
-  // AMBIL PROFIL DULU → BARU AMBIL NOMOR PASIEN
+  // AMBIL PROFIL → BARU NOMOR PASIEN
   // =====================================================
   Future<void> loadData() async {
-    await fetchProfile();       
-    await fetchNomorPasien();   
+    try {
+      isLoading.value = true;
+
+      await fetchProfile();
+
+      // ⚠️ PENTING: JANGAN PANGGIL KALAU WA KOSONG
+      if (wa.value.isNotEmpty) {
+        await fetchNomorPasien();
+      } else {
+        print("⚠️ WA kosong, skip fetchNomorPasien");
+      }
+
+    } catch (e) {
+      print("ERROR LOAD DATA: $e");
+    } finally {
+      // 🔥 INI KUNCI UTAMA (TANPA INI = LOADING SELAMANYA)
+      isLoading.value = false;
+      print("✅ LOAD DATA SELESAI");
+    }
   }
 
   // =====================================================
@@ -46,7 +66,7 @@ class ProfileController extends GetxController {
         },
       );
 
-      print("PROFILE: ${res.body}");
+      print("PROFILE RAW: ${res.body}");
 
       final body = jsonDecode(res.body);
 
@@ -57,69 +77,68 @@ class ProfileController extends GetxController {
 
       final data = body["data"];
 
-      nama.value = data["nama_pas"];
-      rm.value = data["no_cm"];
-      alamat.value = data["alamat"];
-      tglLahir.value = data["tgl_lahir"];
-      sex.value = data["sex"];
-      wa.value = data["telp"]; 
+      nama.value = data["nama_pas"] ?? "";
+      rm.value = data["no_cm"] ?? "";
+      alamat.value = data["alamat"] ?? "";
+      tglLahir.value = data["tgl_lahir"] ?? "";
+      sex.value = data["sex"] ?? "";
+      wa.value = data["telp"] ?? "";
 
-      print("WA untuk nomor-pasien: ${wa.value}");
+      print("WA TERISI: ${wa.value}");
     } catch (e) {
       print("ERROR PROFILE: $e");
     }
   }
 
   // =====================================================
-  // 2) API /nomor-pasien → POST + RAW JSON (WAJIB!)
+  // 2) API /nomor-pasien → GET + BODY
   // =====================================================
   Future<void> fetchNomorPasien() async {
-  try {
-    final token = box.read("token");
+    try {
+      final token = box.read("token");
 
-    final url = Uri.parse("$baseUrl/nomor-pasien");
+      final req = http.Request(
+        "GET",
+        Uri.parse("$baseUrl/nomor-pasien"),
+      );
 
-    // Request manual seperti Postman
-    final req = http.Request("GET", url);
-    req.headers.addAll({
-      "Authorization": "Key $token",
-      "Content-Type": "application/json",
-    });
+      req.headers.addAll({
+        "Authorization": "Key $token",
+        "Content-Type": "application/json",
+      });
 
-    req.body = jsonEncode({
-      "nomor": wa.value,
-    });
+      req.body = jsonEncode({
+        "nomor": wa.value,
+      });
 
-    print(">>> REQUEST BODY: ${req.body}");
+      print("REQUEST BODY PASIEN: ${req.body}");
 
-    final streamed = await req.send();
-    final res = await http.Response.fromStream(streamed);
+      final streamed = await req.send();
+      final res = await http.Response.fromStream(streamed);
 
-    print("NOMOR PASIEN RAW: ${res.body}");
+      print("NOMOR PASIEN RAW: ${res.body}");
 
-    if (res.body.isEmpty) {
-      print("⚠️ Backend membalas kosong");
-      return;
+      if (res.body.isEmpty) {
+        print("⚠️ Response kosong");
+        return;
+      }
+
+      final json = jsonDecode(res.body);
+
+      pasienList.value =
+          List<Map<String, dynamic>>.from(json["data"] ?? []);
+
+      print("LIST PASIEN: ${pasienList.length}");
+    } catch (e) {
+      print("ERROR NOMOR PASIEN: $e");
     }
-
-    final json = jsonDecode(res.body);
-
-    pasienList.value =
-        List<Map<String, dynamic>>.from(json["data"]);
-
-    print("LIST PASIEN: $pasienList");
-
-  } catch (e) {
-    print("ERROR NOMOR PASIEN: $e");
   }
-}
-
 
   // =====================================================
   // 3) SWITCH RM (GAYA INSTAGRAM)
   // =====================================================
   void pilihRM(Map<String, dynamic> p) {
-    nama.value = p["nama_pas"];
-    rm.value = p["no_cm"];
+    nama.value = p["nama_pas"] ?? nama.value;
+    rm.value = p["no_cm"] ?? rm.value;
   }
 }

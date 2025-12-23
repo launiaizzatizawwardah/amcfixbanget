@@ -9,6 +9,64 @@ class LoginPage extends StatelessWidget {
   final otpC = Get.find<OtpController>();
   final nikController = TextEditingController();
 
+  // ================= TOP GLASS WARNING =================
+  void showTopGlassSnack(BuildContext context, String message) {
+    ScaffoldMessenger.of(context).clearSnackBars();
+
+    final topPadding = MediaQuery.of(context).padding.top;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        behavior: SnackBarBehavior.floating,
+        margin: EdgeInsets.fromLTRB(16, topPadding + 8, 16, 0),
+        duration: const Duration(seconds: 2),
+        content: ClipRRect(
+          borderRadius: BorderRadius.circular(16),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            decoration: BoxDecoration(
+              color: Colors.black.withOpacity(0.45), // glass effect
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: Colors.white.withOpacity(0.25),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.25),
+                  blurRadius: 10,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+            ),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.warning_amber_rounded,
+                  color: Colors.white,
+                  size: 22,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    message,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+  // ====================================================
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -92,7 +150,7 @@ class LoginPage extends StatelessWidget {
 
               const SizedBox(height: 32),
 
-              // 🔹 Tombol Continue (call API, bukan cuma pindah halaman)
+              // 🔹 Tombol Continue
               Obx(
                 () => SizedBox(
                   width: double.infinity,
@@ -104,18 +162,17 @@ class LoginPage extends StatelessWidget {
                             final nik = nikController.text.trim();
 
                             if (nik.isEmpty) {
-                              Get.snackbar(
-                                  "Peringatan", "NIK tidak boleh kosong");
+                              showTopGlassSnack(
+                                  context, 'NIK tidak boleh kosong');
                               return;
                             }
 
                             if (nik.length != 16) {
-                              Get.snackbar(
-                                  "Format NIK salah", "Harus 16 angka");
+                              showTopGlassSnack(
+                                  context, 'NIK harus terdiri dari 16 angka');
                               return;
                             }
 
-                            // 🔥 Ini yang trigger OTP (2x call) + pindah halaman
                             await otpC.sendOtp(nik);
                           },
                     style: ElevatedButton.styleFrom(
@@ -125,9 +182,7 @@ class LoginPage extends StatelessWidget {
                       ),
                     ),
                     child: otpC.isLoading.value
-                        ? const CircularProgressIndicator(
-                            color: Colors.white,
-                          )
+                        ? const CircularProgressIndicator(color: Colors.white)
                         : const Text(
                             "Continue",
                             style: TextStyle(
@@ -143,7 +198,7 @@ class LoginPage extends StatelessWidget {
               const SizedBox(height: 10),
 
               const Text(
-                "Pastikan NIK sudah terdaftar di rumah sakit",
+                "Pastikan NIK sudah terdaftar di rumah sakit!",
                 style: TextStyle(fontSize: 12, color: Colors.grey),
               ),
             ],

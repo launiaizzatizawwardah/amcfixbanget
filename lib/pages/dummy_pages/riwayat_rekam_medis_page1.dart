@@ -123,7 +123,7 @@ class RiwayatRekamMedisPage1 extends StatelessWidget {
                           ),
                           SizedBox(height: 6),
                           Text(
-                            '4',
+                            '2',
                             style: TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.bold,

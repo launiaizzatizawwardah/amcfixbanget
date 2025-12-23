@@ -26,19 +26,25 @@ class ProfilePage extends StatelessWidget {
       ),
 
       body: Obx(() {
+        if (c.isLoading.value) {
+          return const Center(child: CircularProgressIndicator());
+        }
+
+        if (c.nama.value.isEmpty) {
+          return const Center(child: Text("Data profil tidak tersedia"));
+        }
+
         return SingleChildScrollView(
           padding: const EdgeInsets.all(20),
           child: Column(
             children: [
-              // ================================================
-              // FOTO + NAMA + RM (bisa ditekan seperti Instagram)
-              // ================================================
+              // ================= HEADER PROFILE =================
               GestureDetector(
                 onTap: () => _showSwitchRM(context, c),
                 child: Column(
                   children: [
                     const CircleAvatar(
-                      radius: 40,
+                      radius: 42,
                       backgroundColor: Color(0xFF2E8BC0),
                       child: Icon(Icons.person, size: 48, color: Colors.white),
                     ),
@@ -58,90 +64,50 @@ class ProfilePage extends StatelessWidget {
                         color: Colors.black54,
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 6),
                     const Icon(Icons.keyboard_arrow_down_rounded, size: 28),
                   ],
                 ),
               ),
 
-              const SizedBox(height: 25),
+              const SizedBox(height: 30),
 
-              // ================================================
-              // DATA DETAIL
-              // ================================================
-              _boxField("Nomor WA", c.wa.value),
-              const SizedBox(height: 18),
-
-              _boxField("Alamat", c.alamat.value),
-              const SizedBox(height: 18),
-
-              _boxField("Tanggal Lahir", c.tglLahir.value),
-              const SizedBox(height: 18),
-
-              _boxField(
-                "Jenis Kelamin",
-                c.sex.value == "L" ? "Laki-laki" : "Perempuan",
+              // ================= DETAIL CARD =================
+              _infoCard(
+                children: [
+                  _infoRow("Nomor WhatsApp", c.wa.value),
+                  _divider(),
+                  _infoRow("Alamat", c.alamat.value),
+                  _divider(),
+                  _infoRow("Tanggal Lahir", c.tglLahir.value),
+                  _divider(),
+                  _infoRow(
+                    "Jenis Kelamin",
+                    c.sex.value == "L" ? "Laki-laki" : "Perempuan",
+                  ),
+                ],
               ),
 
-              const SizedBox(height: 35),
+              const SizedBox(height: 30),
 
-              // LOGOUT BUTTON
-              TextButton(
-                onPressed: () {
-                  Get.dialog(
-                    AlertDialog(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      title: const Text(
-                        "Konfirmasi Logout",
-                        style: TextStyle(
-                          fontFamily: "LexendExa",
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                        ),
-                      ),
-                      content: const Text(
-                        "Apakah Anda yakin ingin keluar?",
-                        style: TextStyle(
-                          fontFamily: "LexendExa",
-                          fontSize: 13,
-                        ),
-                      ),
-                      actions: [
-                        TextButton(
-                          onPressed: () => Get.back(),
-                          child: const Text("Batal"),
-                        ),
-                        ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF2E8BC0),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                          ),
-                          onPressed: () {
-                            Get.back();
-                            Get.offAllNamed("/home");
-                          },
-                          child: const Text(
-                            "Ya, Log Out",
-                            style: TextStyle(
-                              fontFamily: "LexendExa",
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                      ],
+              // ================= LOGOUT =================
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    side: const BorderSide(color: Color(0xFF2E8BC0)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
                     ),
-                  );
-                },
-                child: const Text(
-                  "Log Out",
-                  style: TextStyle(
-                    fontFamily: "LexendExa",
-                    fontSize: 14,
-                    color: Colors.black87,
+                  ),
+                  onPressed: () => _confirmLogout(),
+                  child: const Text(
+                    "Log Out",
+                    style: TextStyle(
+                      fontFamily: "LexendExa",
+                      fontSize: 14,
+                      color: Color(0xFF2E8BC0),
+                    ),
                   ),
                 ),
               ),
@@ -153,7 +119,63 @@ class ProfilePage extends StatelessWidget {
   }
 
   // ============================================================
-  //  FUNGSI POPUP BOTTOM SHEET (IG STYLE)
+  //  INFO CARD
+  // ============================================================
+  Widget _infoCard({required List<Widget> children}) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.06),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(children: children),
+    );
+  }
+
+  Widget _infoRow(String label, String value) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          flex: 3,
+          child: Text(
+            label,
+            style: const TextStyle(
+              fontSize: 13,
+              color: Colors.black54,
+            ),
+          ),
+        ),
+        Expanded(
+          flex: 5,
+          child: Text(
+            value.isEmpty ? "-" : value,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _divider() {
+    return const Padding(
+      padding: EdgeInsets.symmetric(vertical: 12),
+      child: Divider(height: 1),
+    );
+  }
+
+  // ============================================================
+  //  SWITCH RM BOTTOM SHEET
   // ============================================================
   void _showSwitchRM(BuildContext context, ProfileController c) {
     showModalBottomSheet(
@@ -167,7 +189,7 @@ class ProfilePage extends StatelessWidget {
           if (c.pasienList.isEmpty) {
             return const Padding(
               padding: EdgeInsets.all(20),
-              child: Center(child: Text("Tidak ada nomor pasien ditemukan")),
+              child: Center(child: Text("Tidak ada data pasien")),
             );
           }
 
@@ -183,18 +205,18 @@ class ProfilePage extends StatelessWidget {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
+                const SizedBox(height: 16),
 
-                const SizedBox(height: 20),
-
-                // LIST RM
                 ...c.pasienList.map((p) {
                   return ListTile(
-                    leading: const Icon(Icons.person),
+                    leading: const CircleAvatar(
+                      child: Icon(Icons.person),
+                    ),
                     title: Text(p["nama_pas"]),
                     subtitle: Text("RM: ${p["no_cm"]}"),
                     onTap: () {
-                      c.pilihRM(p);   
-                      Navigator.pop(context); // tutup bottom sheet
+                      c.pilihRM(p);
+                      Navigator.pop(context);
                     },
                   );
                 }).toList(),
@@ -207,19 +229,54 @@ class ProfilePage extends StatelessWidget {
   }
 
   // ============================================================
-  //  CUSTOM FIELD
+  //  LOGOUT CONFIRM
   // ============================================================
-  Widget _boxField(String label, String value) {
-    return TextField(
-      readOnly: true,
-      controller: TextEditingController(text: value),
-      decoration: InputDecoration(
-        labelText: label,
-        filled: true,
-        fillColor: Colors.white,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+  void _confirmLogout() {
+    Get.dialog(
+      AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
         ),
+        title: const Text(
+          "Konfirmasi Logout",
+          style: TextStyle(
+            fontFamily: "LexendExa",
+            fontWeight: FontWeight.bold,
+            fontSize: 16,
+          ),
+        ),
+        content: const Text(
+          "Apakah Anda yakin ingin keluar?",
+          style: TextStyle(
+            fontFamily: "LexendExa",
+            fontSize: 13,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Get.back(),
+            child: const Text("Batal"),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF2E8BC0),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+            onPressed: () {
+              Get.back();
+              Get.offAllNamed("/home");
+            },
+            child: const Text(
+              "Ya, Log Out",
+              style: TextStyle(
+                fontFamily: "LexendExa",
+                color: Colors.white,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

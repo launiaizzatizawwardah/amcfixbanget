@@ -15,8 +15,7 @@ class HomePage extends StatefulWidget {
   State<HomePage> createState() => _HomePageState();
 }
 
-class _HomePageState extends State<HomePage>
-    with SingleTickerProviderStateMixin {
+class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin {
   late final AuthController authController;
   late final HomeController homeController;
 
@@ -71,6 +70,7 @@ class _HomePageState extends State<HomePage>
         curve: const Interval(0.0, 0.35, curve: Curves.easeOut),
       ),
     );
+
     _bannerSlide = Tween<Offset>(
       begin: const Offset(0, 0.15),
       end: Offset.zero,
@@ -86,6 +86,7 @@ class _HomePageState extends State<HomePage>
         curve: const Interval(0.25, 0.6, curve: Curves.easeOut),
       ),
     );
+
     _menuSlide = Tween<Offset>(
       begin: const Offset(0, 0.2),
       end: Offset.zero,
@@ -101,6 +102,7 @@ class _HomePageState extends State<HomePage>
         curve: const Interval(0.45, 0.95, curve: Curves.easeOut),
       ),
     );
+
     _bottomNavSlide = Tween<Offset>(
       begin: const Offset(0, 1),
       end: Offset.zero,
@@ -148,12 +150,10 @@ class _HomePageState extends State<HomePage>
               }
             });
           } else {
-            Future.delayed(
-                const Duration(milliseconds: 500), () => _startAutoplay());
+            Future.delayed(const Duration(milliseconds: 500), () => _startAutoplay());
           }
         } else {
-          Future.delayed(
-              const Duration(milliseconds: 500), () => _startAutoplay());
+          Future.delayed(const Duration(milliseconds: 500), () => _startAutoplay());
         }
       });
     });
@@ -169,61 +169,77 @@ class _HomePageState extends State<HomePage>
 
   @override
   Widget build(BuildContext context) {
-    // Menghitung padding yang dibutuhkan di bagian bawah konten untuk floating nav
     final bottomPaddingForContent = MediaQuery.of(context).padding.bottom + 80;
 
     return Scaffold(
       backgroundColor: Colors.white,
 
       // ===================== APPBAR =====================
-      appBar: PreferredSize(
-        preferredSize: const Size.fromHeight(60),
-        child: AppBar(
-          backgroundColor: Colors.white,
-          elevation: 0,
-          title: Padding(
-            padding: const EdgeInsets.only(left: 0),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Image.asset('assets/images/logo_rs.png', width: 35, height: 35),
-                const SizedBox(width: 8),
-                const Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text('AMCare',
-                          style: TextStyle(
-                            color: Colors.black,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 18,
-                            fontFamily: 'LexendExa',
-                          )),
-                      Text('Layanan antrian online',
-                          style: TextStyle(
-                              color: Colors.black54,
-                              fontSize: 11,
-                              fontFamily: 'LexendExa')),
-                      Text('Asri Medical Center Yogyakarta',
-                          style: TextStyle(
-                              color: Colors.black54,
-                              fontSize: 11,
-                              fontFamily: 'LexendExa')),
-                    ],
-                  ),
-                ),
-              ],
+      appBar: AppBar(
+        toolbarHeight: 60,
+        backgroundColor: Colors.white,
+        elevation: 0,
+        automaticallyImplyLeading: false,
+        titleSpacing: 0,
+        title: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            const SizedBox(width: 16),
+            Image.asset(
+              'assets/images/logo_rs.png',
+              width: 35,
+              height: 35,
             ),
-          ),
-          actions: [
-            IconButton(
-                icon: const Icon(Icons.support_agent,
-                    color: Colors.black87, size: 28),
-                onPressed: () {}),
             const SizedBox(width: 8),
+            const Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    'AMCare',
+                    style: TextStyle(
+                      color: Colors.black,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 18,
+                      fontFamily: 'LexendExa',
+                    ),
+                  ),
+                  Text(
+                    'Layanan antrian online',
+                    style: TextStyle(
+                      color: Colors.black54,
+                      fontSize: 11,
+                      fontFamily: 'LexendExa',
+                    ),
+                  ),
+                  Text(
+                    'Asri Medical Center Yogyakarta',
+                    style: TextStyle(
+                      color: Colors.black54,
+                      fontSize: 11,
+                      fontFamily: 'LexendExa',
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ],
         ),
+        actions: [
+          IconButton(
+            icon: const Icon(
+              Icons.support_agent,
+              color: Colors.black87,
+              size: 28,
+            ),
+            tooltip: 'Emergency',
+            onPressed: () {
+              Get.toNamed(AppRoutes.login);
+            },
+          ),
+          const SizedBox(width: 8),
+        ],
       ),
 
       // ===================== BODY =====================
@@ -245,8 +261,7 @@ class _HomePageState extends State<HomePage>
                       Align(
                         alignment: Alignment.centerLeft,
                         child: Padding(
-                          padding:
-                              const EdgeInsets.only(top: 16, left: 4, right: 4),
+                          padding: const EdgeInsets.only(top: 16, left: 4, right: 4),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: const [
@@ -274,8 +289,7 @@ class _HomePageState extends State<HomePage>
                           onPressed: () => Get.toNamed(AppRoutes.login),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.blue,
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 10),
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12),
                             ),
@@ -283,9 +297,10 @@ class _HomePageState extends State<HomePage>
                           child: const Text(
                             'Daftar Sekarang!',
                             style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white),
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
                           ),
                         ),
                       ),
@@ -297,7 +312,7 @@ class _HomePageState extends State<HomePage>
 
             const SizedBox(height: 16),
 
-            // ---------- ⭐ BANNER PROMO (Parallax Scale dan Sisi Terlihat) ⭐ ----------
+            // ---------- ⭐ BANNER PROMO ⭐ ----------
             FadeTransition(
               opacity: _bannerFade,
               child: SlideTransition(
@@ -307,8 +322,7 @@ class _HomePageState extends State<HomePage>
                     return const Center(child: CircularProgressIndicator());
                   }
                   if (homeController.sliders.isEmpty) {
-                    return const Center(
-                        child: Text('Belum ada promosi tersedia.'));
+                    return const Center(child: Text('Belum ada promosi tersedia.'));
                   }
 
                   return Column(
@@ -320,12 +334,10 @@ class _HomePageState extends State<HomePage>
                           itemCount: homeController.sliders.length * 1000,
                           physics: const BouncingScrollPhysics(),
                           itemBuilder: (context, index) {
-                            final realIndex =
-                                index % homeController.sliders.length;
+                            final realIndex = index % homeController.sliders.length;
                             final slider = homeController.sliders[realIndex];
 
                             double scale = 1.0;
-                            // Logika Parallax Scale
                             if (_pageController.position.hasPixels) {
                               final page = _pageController.page ?? 0.0;
                               final distance = (page - index).abs();
@@ -339,8 +351,7 @@ class _HomePageState extends State<HomePage>
                                 if (_pageController.position.hasPixels) {
                                   final page = _pageController.page ?? 0.0;
                                   final distance = (page - index).abs();
-                                  animatedScale =
-                                      (1 - distance * 0.07).clamp(0.93, 1.0);
+                                  animatedScale = (1 - distance * 0.07).clamp(0.93, 1.0);
                                 }
                                 return Transform.scale(
                                   scale: animatedScale,
@@ -348,19 +359,15 @@ class _HomePageState extends State<HomePage>
                                 );
                               },
                               child: Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 2),
+                                padding: const EdgeInsets.symmetric(horizontal: 2),
                                 child: ClipRRect(
                                   borderRadius: BorderRadius.circular(16),
                                   child: Image.network(
                                     slider.foto,
                                     fit: BoxFit.cover,
-                                    errorBuilder:
-                                        (context, error, stackTrace) =>
-                                            Container(
+                                    errorBuilder: (context, error, stackTrace) => Container(
                                       color: Colors.grey.shade200,
-                                      child:
-                                          const Icon(Icons.image_not_supported),
+                                      child: const Icon(Icons.image_not_supported),
                                     ),
                                   ),
                                 ),
@@ -369,7 +376,6 @@ class _HomePageState extends State<HomePage>
                           },
                         ),
                       ),
-                      // DOT INDICATOR DIHILANGKAN
                     ],
                   );
                 }),
@@ -378,92 +384,80 @@ class _HomePageState extends State<HomePage>
 
             const SizedBox(height: 20),
 
-            // ---------- MENU GRID (Sesuai Gambar) ----------
+            // ---------- MENU GRID (ANIMASI FITUR DIHAPUS) ----------
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16.0),
               child: FadeTransition(
                 opacity: _menuFade,
                 child: SlideTransition(
                   position: _menuSlide,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.grey.withOpacity(0.2),
-                          spreadRadius: 1,
-                          blurRadius: 5,
-                          offset: const Offset(0, 3),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      return GridView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: 8,
+                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 4,
+                          crossAxisSpacing: 8,
+                          mainAxisSpacing: 10,
+                          childAspectRatio: 0.9,
                         ),
-                      ],
-                    ),
-                    padding: const EdgeInsets.all(12),
-                    child: GridView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: 8,
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 4,
-                        crossAxisSpacing: 8.0,
-                        mainAxisSpacing: 10.0,
-                        childAspectRatio: 0.9,
-                      ),
-                      itemBuilder: (context, index) {
-                        final menuItems = [
-                          _buildMenuItem(
-                            index: 0,
-                            imagePath: 'assets/images/pendaftaran.png',
-                            title: 'Pendaftaran\nOnline',
-                            route: AppRoutes.pendaftaranOnline,
-                          ),
-                          _buildMenuItem(
-                            index: 1,
-                            imagePath: 'assets/images/rekam_medis.png',
-                            title: 'Riwayat\nRekam Medis',
-                            route: AppRoutes.riwayatRekamMedis,
-                          ),
-                          _buildMenuItem(
-                            index: 2,
-                            imagePath: 'assets/images/antrian.png',
-                            title: 'Pemantauan\nAntrian',
-                            route: AppRoutes.pemantauanAntrian,
-                          ),
-                          _buildMenuItem(
-                            index: 3,
-                            imagePath: 'assets/images/jadwal.png',
-                            title: 'Jadwal\nDokter',
-                            route: AppRoutes.jadwalDokter,
-                          ),
-                          _buildMenuItem(
-                            index: 4,
-                            imagePath: 'assets/images/klinik.png',
-                            title: 'Nama\nKlinik',
-                            route: AppRoutes.namaKlinik,
-                          ),
-                          _buildMenuItem(
-                            index: 5,
-                            imagePath: 'assets/images/tempat_tidur.png',
-                            title: 'Tempat Tidur\nTersedia',
-                            route: AppRoutes.tempatTidur,
-                          ),
-                          _buildMenuItem(
-                            index: 6,
-                            imagePath: 'assets/images/farmasi.png',
-                            title: 'Antrian\nFarmasi',
-                            route: AppRoutes.antrianFarmasi,
-                          ),
-                          _buildMenuItem(
-                            index: 7,
-                            imagePath: 'assets/images/emergency.png',
-                            title: 'Emergency',
-                            route: AppRoutes.emergency,
-                          ),
-                        ];
-                        return menuItems[index];
-                      },
-                    ),
+                        itemBuilder: (context, index) {
+                          final menuItems = [
+                            _buildMenuItem(
+                              index: 0,
+                              imagePath: 'assets/images/pendaftaran.png',
+                              title: 'Pendaftaran\nOnline',
+                              route: AppRoutes.pendaftaranOnline,
+                            ),
+                            _buildMenuItem(
+                              index: 1,
+                              imagePath: 'assets/images/rekam_medis.png',
+                              title: 'Riwayat\nRekam Medis',
+                              route: AppRoutes.riwayatRekamMedis,
+                            ),
+                            _buildMenuItem(
+                              index: 2,
+                              imagePath: 'assets/images/antrian.png',
+                              title: 'Pemantauan\nAntrian',
+                              route: AppRoutes.pemantauanAntrian,
+                            ),
+                            _buildMenuItem(
+                              index: 3,
+                              imagePath: 'assets/images/jadwal.png',
+                              title: 'Jadwal\nDokter',
+                              route: AppRoutes.jadwalDokter,
+                            ),
+                            _buildMenuItem(
+                              index: 4,
+                              imagePath: 'assets/images/klinik.png',
+                              title: 'Nama\nKlinik',
+                              route: AppRoutes.namaKlinik,
+                            ),
+                            _buildMenuItem(
+                              index: 5,
+                              imagePath: 'assets/images/tempat_tidur.png',
+                              title: 'Tempat Tidur\nTersedia',
+                              route: AppRoutes.tempatTidur,
+                            ),
+                            _buildMenuItem(
+                              index: 6,
+                              imagePath: 'assets/images/farmasi.png',
+                              title: 'Antrian\nFarmasi',
+                              route: AppRoutes.antrianFarmasi,
+                            ),
+                            _buildMenuItem(
+                              index: 7,
+                              imagePath: 'assets/images/emergency.png',
+                              title: 'Emergency',
+                              route: AppRoutes.emergency,
+                            ),
+                          ];
+                          return menuItems[index];
+                        },
+                      );
+                    },
                   ),
                 ),
               ),
@@ -471,7 +465,7 @@ class _HomePageState extends State<HomePage>
 
             const SizedBox(height: 24),
 
-            // ---------- PAKET LAYANAN (DIPERTAHANKAN dan DIKOREKSI) ----------
+            // ---------- PAKET LAYANAN ----------
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16.0),
               child: Row(
@@ -486,9 +480,7 @@ class _HomePageState extends State<HomePage>
                     ),
                   ),
                   TextButton(
-                    onPressed: () {
-                      // Navigasi ke halaman "Lihat Semua Paket Layanan"
-                    },
+                    onPressed: () {},
                     style: TextButton.styleFrom(
                       padding: EdgeInsets.zero,
                       minimumSize: Size.zero,
@@ -507,7 +499,7 @@ class _HomePageState extends State<HomePage>
               ),
             ),
             const SizedBox(height: 10),
-            // ListView horizontal untuk ServiceCard
+
             Obx(() {
               if (homeController.isLoadingLayanan.value) {
                 return const Center(child: CircularProgressIndicator());
@@ -515,7 +507,6 @@ class _HomePageState extends State<HomePage>
               if (homeController.layananList.isEmpty) {
                 return const Center(child: Text('Belum ada layanan tersedia.'));
               }
-              // ⭐ Mengubah tinggi menjadi 180 untuk memberi ruang pada ServiceCard yang lebih tinggi
               return SizedBox(
                 height: 180,
                 child: ListView.builder(
@@ -531,7 +522,7 @@ class _HomePageState extends State<HomePage>
                       ),
                       child: ServiceCard(
                         title: layanan.nama,
-                        subtitle: layanan.deskripsi,
+                        subtitle: _cleanHtml(layanan.deskripsi),
                         imageUrl: layanan.fotoUtama,
                         price: layanan.harga,
                       ),
@@ -590,8 +581,7 @@ class _HomePageState extends State<HomePage>
                 },
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 250),
-                  padding:
-                      const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
+                  padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
                   decoration: BoxDecoration(
                     color: isActive ? Colors.blue.shade50 : Colors.transparent,
                     borderRadius: BorderRadius.circular(20),
@@ -610,8 +600,7 @@ class _HomePageState extends State<HomePage>
                         style: TextStyle(
                           fontFamily: 'LexendExa',
                           fontSize: 11,
-                          fontWeight:
-                              isActive ? FontWeight.bold : FontWeight.normal,
+                          fontWeight: isActive ? FontWeight.bold : FontWeight.normal,
                           color: isActive ? Colors.blueAccent : Colors.grey,
                         ),
                       ),
@@ -626,70 +615,56 @@ class _HomePageState extends State<HomePage>
     );
   }
 
-  // ===================== MENU ITEM + STAGGER ANIM =====================
+  String _cleanHtml(String html) {
+    final regex = RegExp(r'<[^>]*>', multiLine: true, caseSensitive: false);
+    return html.replaceAll(regex, '').replaceAll('&nbsp;', ' ').trim();
+  }
+
+  // ===================== MENU ITEM (TANPA ANIMASI) =====================
   Widget _buildMenuItem({
-    required int index,
+    required int index, // tetap ada biar tidak mengubah pemanggilan
     required String imagePath,
     required String title,
     required String route,
   }) {
-    final delay = 80 * index;
-
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
-      duration: Duration(milliseconds: 500 + delay),
-      curve: Curves.easeOutBack,
-      builder: (context, value, child) {
-        return Opacity(
-          opacity: value,
-          child: Transform.translate(
-            offset: Offset(0, (1 - value) * 20),
-            child: Transform.scale(
-              scale: 0.9 + (value * 0.1),
-              child: child,
+    return InkWell(
+      onTap: () {
+        if (authController.isLoggedIn.value) {
+          Get.toNamed(route);
+        } else {
+          Get.snackbar(
+            'Perlu Login',
+            'Silakan login dulu untuk mengakses fitur ini',
+            snackPosition: SnackPosition.BOTTOM,
+          );
+          Get.toNamed(AppRoutes.login);
+        }
+      },
+      borderRadius: BorderRadius.circular(12),
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Image.asset(imagePath, width: 40, height: 40),
+          ),
+          const SizedBox(height: 6),
+          Flexible(
+            child: Text(
+              title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w500,
+                fontFamily: 'LexendExa',
+                color: Colors.black87,
+              ),
             ),
           ),
-        );
-      },
-      child: InkWell(
-        onTap: () {
-          if (authController.isLoggedIn.value) {
-            Get.toNamed(route);
-          } else {
-            Get.snackbar(
-              'Perlu Login',
-              'Silakan login dulu untuk mengakses fitur ini',
-              snackPosition: SnackPosition.BOTTOM,
-            );
-            Get.toNamed(AppRoutes.login);
-          }
-        },
-        borderRadius: BorderRadius.circular(12),
-        child: Column(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Image.asset(imagePath, width: 40, height: 40),
-            ),
-            const SizedBox(height: 6),
-            Flexible(
-              child: Text(
-                title,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w500,
-                  fontFamily: 'LexendExa',
-                  color: Colors.black87,
-                ),
-              ),
-            ),
-          ],
-        ),
+        ],
       ),
     );
   }

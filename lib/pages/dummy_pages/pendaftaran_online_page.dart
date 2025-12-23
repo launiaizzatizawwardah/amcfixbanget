@@ -223,9 +223,8 @@ class PendaftaranOnlinePage extends StatelessWidget {
                                 items: c.poliList,
                                 hint: "Silahkan pilih poliklinik",
                                 onChanged: (v) {
-                                  c.poli.value = v ?? '';
-                                  c.dokter.value = '';
-                                  c.kuota.value = 0;
+                                  if (v == null) return;
+                                  c.filterDokterByPoli(v); // 🔥 API CONNECT
                                 },
                               ),
 
@@ -248,8 +247,7 @@ class PendaftaranOnlinePage extends StatelessWidget {
                                     return;
                                   }
 
-                                  final dok = c.dokterMap[c.poli.value]
-                                      ?.firstWhere(
+                                  final dok = c.dokterList.firstWhere(
                                     (d) =>
                                         '${d['nama']} (${d['jam']})' == val,
                                     orElse: () => {'kuota': 0},
@@ -257,7 +255,7 @@ class PendaftaranOnlinePage extends StatelessWidget {
 
                                   c.dokter.value = val;
                                   c.kuota.value =
-                                      (dok?['kuota'] ?? 0) as int;
+                                      (dok['kuota'] ?? 0) as int;
                                 },
                               ),
 
@@ -371,6 +369,7 @@ class PendaftaranOnlinePage extends StatelessWidget {
       height: 42,
       child: DropdownButtonFormField<String>(
         value: value,
+         menuMaxHeight: 220,
         items: items
             .map((e) => DropdownMenuItem(
                   value: e,

@@ -20,6 +20,7 @@ import '../pages/dummy_pages/detail_tempat_tidur_page.dart';
 import '../pages/dummy_pages/antrian_farmasi_page.dart';
 import '../pages/dummy_pages/emergency_page.dart';
 import '../pages/dummy_pages/jadwal_dokter_filter_page.dart';
+import '../pages/dummy_pages/layanan_page.dart';
 
 // Detail
 import '../pages/dummy_pages/detail_jadwal_page.dart';
@@ -50,6 +51,8 @@ class AppRoutes {
   static const jadwalDokter = '/jadwal_dokter';
   static const detailJadwal = '/detail-jadwal';
   static const namaKlinik = '/nama_klinik';
+  static const layanan = '/layanan';
+
 
   // Tempat Tidur
   static const tempatTidur = '/tempat_tidur';
@@ -72,6 +75,12 @@ class AppRoutes {
   static final routes = [
     // Splash
     GetPage(name: splash, page: () => const SplashPage()),
+
+    GetPage(
+  name: layanan,
+  page: () => const LayananPage(),
+),
+
 
     // Auth
     GetPage(name: login, page: () => LoginPage()),

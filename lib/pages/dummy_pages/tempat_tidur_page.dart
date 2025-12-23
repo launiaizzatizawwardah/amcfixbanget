@@ -1,17 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '/controllers/tempat_tidur_controller.dart';
 import '/routes/app_routes.dart';
 
 class TempatTidurPage extends StatelessWidget {
-  final List<Map<String, dynamic>> bangsalList = [
-    {'nama': 'Kelas 1', 'tersedia': 4},
-    {'nama': 'Standard', 'tersedia': 7},
-    {'nama': 'Orchid (VIP)', 'tersedia': 2},
-    {'nama': 'Kelas 2', 'tersedia': 5},
-    {'nama': 'Kelas 3', 'tersedia': 9},
-    {'nama': 'ICU', 'tersedia': 1},
-    {'nama': 'Isolasi', 'tersedia': 3},
-  ];
+  // Memanggil controller yang menangani API
+  final controller = Get.put(TempatTidurController());
 
   TempatTidurPage({super.key});
 
@@ -23,7 +17,7 @@ class TempatTidurPage extends StatelessWidget {
       backgroundColor: Colors.transparent,
       body: Stack(
         children: [
-          // 🔹 Background marble (tetap)
+          // 🔹 Background marble
           Positioned.fill(
             child: Image.asset(
               'assets/images/background-marble.png',
@@ -31,7 +25,7 @@ class TempatTidurPage extends StatelessWidget {
             ),
           ),
 
-          // 🔹 Header Biru (lebih naik)
+          // 🔹 Header biru
           Container(
             height: 95,
             width: double.infinity,
@@ -44,176 +38,124 @@ class TempatTidurPage extends StatelessWidget {
             ),
             child: SafeArea(
               child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   IconButton(
                     icon: const Icon(Icons.arrow_back, color: Colors.white),
-                    onPressed: () => Get.offAllNamed(AppRoutes.home1),
+                    onPressed: () => Get.back(),
                   ),
-                  const Expanded(
-                    child: Center(
-                      child: Text(
-                        "Ketersediaan Tempat Tidur",
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                          fontFamily: 'LexendExa',
-                        ),
-                      ),
+                  const Text(
+                    "Ketersediaan Tempat Tidur",
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                      fontFamily: 'LexendExa',
                     ),
                   ),
-                  const SizedBox(width: 48),
                 ],
               ),
             ),
           ),
 
-          // 🔹 Konten Utama
+          // 🔹 Konten utama (Memanggil Data API)
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 120, 16, 0),
-            child: Column(
-              children: [
-                // ============================
-                // *DIPINDAH KE DALAM LISTVIEW*
-                // ============================
+            padding: const EdgeInsets.fromLTRB(16, 110, 16, 0),
+            child: Obx(() {
+              // Mengambil list dari controller (Hasil hit API)
+              final list = controller.listBangsal;
 
-                // 🔹 Semua konten akan scroll
-                Expanded(
-                  child: ListView.builder(
-                    physics: const BouncingScrollPhysics(),
-                    padding: const EdgeInsets.only(bottom: 20),
-                    itemCount: bangsalList.length + 1, // +1 untuk teks di atas
-                    itemBuilder: (context, index) {
-                      // -------------------------
-                      // ITEM PERTAMA → TEKS ATAS
-                      // -------------------------
-                      if (index == 0) {
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 20),
-                          child: Column(
-                            children: const [
-                              Text(
-                                "Pilih kelas bangsal untuk melihat ketersediaan tempat tidur.",
-                                style: TextStyle(
-                                  color: Colors.black54,
-                                  fontSize: 13,
-                                  fontFamily: 'LexendExa',
-                                ),
-                                textAlign: TextAlign.center,
-                              ),
-                              SizedBox(height: 10),
-                            ],
-                          ),
-                        );
-                      }
+              // Tampilan Loading jika data masih kosong
+              if (list.isEmpty) {
+                return const Center(
+                  child: CircularProgressIndicator(color: primary),
+                );
+              }
 
-                      // --------------------------------
-                      // ITEM BERIKUTNYA → KARTU BANGSAL
-                      // --------------------------------
-                      final item = bangsalList[index - 1];
-                      final int tersedia = item['tersedia'] as int;
-                      final bool isAvailable = tersedia > 0;
+              return ListView.builder(
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.only(top: 10, bottom: 20),
+                itemCount: list.length,
+                itemBuilder: (context, index) {
+                  final item = list[index];
 
-                      return Container(
-                        margin: const EdgeInsets.only(bottom: 16),
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.96),
-                          borderRadius: BorderRadius.circular(18),
-                          border: Border.all(
-                            color: primary.withOpacity(0.3),
-                            width: 1,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.08),
-                              blurRadius: 8,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: Row(
-                          children: [
-                            // Icon Bed bulat
-                            Container(
-                              padding: const EdgeInsets.all(10),
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: primary.withOpacity(0.1),
-                              ),
-                              child: const Icon(
-                                Icons.bed_rounded,
-                                color: primary,
-                                size: 24,
-                              ),
-                            ),
-                            const SizedBox(width: 14),
-
-                            // Nama + info tersedia
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    item['nama'],
-                                    style: const TextStyle(
-                                      color: primary,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 16,
-                                      fontFamily: 'LexendExa',
-                                    ),
-                                  ),
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    "$tersedia tempat tidur tersedia",
-                                    style: const TextStyle(
-                                      color: Colors.black54,
-                                      fontFamily: 'LexendExa',
-                                      fontSize: 12,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Row(
-                                    children: [
-                                      Icon(
-                                        isAvailable
-                                            ? Icons.check_circle_rounded
-                                            : Icons.cancel_rounded,
-                                        size: 14,
-                                        color: isAvailable
-                                            ? Colors.green
-                                            : Colors.redAccent,
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Text(
-                                        isAvailable
-                                            ? "Status: Tersedia"
-                                            : "Status: Penuh",
-                                        style: TextStyle(
-                                          fontSize: 11,
-                                          fontFamily: 'LexendExa',
-                                          color: isAvailable
-                                              ? Colors.green.shade700
-                                              : Colors.redAccent,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
-
-                            // Angka badge besar
-                          ],
-                        ),
-                      );
+                  return GestureDetector(
+                    onTap: () {
+                      // Navigasi detail (jika dibutuhkan)
+                      // Get.toNamed(
+                      //   AppRoutes.detailTempatTidur,
+                      //   arguments: item,
+                      // );
                     },
-                  ),
-                ),
-              ],
-            ),
+                    child: Container(
+                      margin: const EdgeInsets.only(bottom: 16),
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.96),
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(
+                          color: primary.withOpacity(0.3),
+                          width: 1,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.08),
+                            blurRadius: 8,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        children: [
+                          // Icon bed bulat
+                          Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: primary.withOpacity(0.1),
+                            ),
+                            child: const Icon(
+                              Icons.bed_rounded,
+                              color: primary,
+                              size: 24,
+                            ),
+                          ),
+                          const SizedBox(width: 14),
+
+                          // Nama + jumlah tersedia dari API
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  item.namaRuang,
+                                  style: const TextStyle(
+                                    color: primary,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16,
+                                    fontFamily: 'LexendExa',
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  "${item.tersedia} tempat tidur tersedia",
+                                  style: const TextStyle(
+                                    color: Colors.black54,
+                                    fontFamily: 'LexendExa',
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+
+                          // ❌ Ikon panah kanan DIHAPUS
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              );
+            }),
           ),
         ],
       ),

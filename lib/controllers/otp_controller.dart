@@ -10,7 +10,6 @@ class OtpController extends GetxController {
   var isResending = false.obs;
 
   final baseUrl = 'http://172.16.24.137:8080/api';
-
   final box = GetStorage();
 
   Map<String, String> get headers => {
@@ -18,27 +17,23 @@ class OtpController extends GetxController {
         "Accept": "*/*",
       };
 
-  // ============================================================
-  // 1) KIRIM OTP
-  // ============================================================
+  // ================= KIRIM OTP =================
   Future<void> sendOtp(String nik) async {
     try {
       isLoading.value = true;
 
-      final url = Uri.parse('$baseUrl/otp');
-      final response = await http.post(
-        url,
+      final res = await http.post(
+        Uri.parse('$baseUrl/otp'),
         headers: headers,
         body: jsonEncode({"nik": nik.trim()}),
       );
 
-      print("📥 SEND OTP RESPONSE: ${response.body}");
-      final data = jsonDecode(response.body);
+      final data = jsonDecode(res.body);
 
       if (data["status"] == "success") {
         Get.toNamed(AppRoutes.otpVerification, arguments: {"nik": nik});
       } else {
-        Get.snackbar("Gagal", data["message"] ?? "Gagal mengirim OTP");
+        Get.snackbar("Gagal", data["message"] ?? "Gagal kirim OTP");
       }
     } catch (e) {
       Get.snackbar("Error", e.toString());
@@ -47,56 +42,46 @@ class OtpController extends GetxController {
     }
   }
 
-  // ============================================================
-  // 2) VERIFIKASI OTP + SIMPAN TOKEN + UPDATE LOGIN STATUS
-  // ============================================================
+  // ================= VERIFY OTP =================
   Future<void> verifyOtp({
     required String nik,
     required String otp,
   }) async {
-    if (otp.length != 6) {
-      Get.snackbar("OTP tidak lengkap", "Masukkan 6 digit OTP");
-      return;
-    }
-
     try {
       isLoading.value = true;
 
-      final url = Uri.parse('$baseUrl/verify-otp');
-
-      final response = await http.post(
-        url,
+      final res = await http.post(
+        Uri.parse('$baseUrl/verify-otp'),
         headers: headers,
         body: jsonEncode({
           "nik": nik.trim(),
-          "otp": otp, 
+          "otp": otp,
           "uuid": "value",
           "ipaddress": "192.16.23.1",
         }),
       );
 
-      print("📥 VERIFY RAW: ${response.body}");
-      final data = jsonDecode(response.body);
+      final data = jsonDecode(res.body);
 
       if (data["status"] == "success") {
-        // AMBIL sesson_key DARI BACKEND (perhatikan typo!)
         final sessionKey = data["data"]?["sesson_key"];
 
-        print("SESSION KEY: $sessionKey");
-
         if (sessionKey != null) {
-          // SIMPAN TOKEN
+          // 🔥 SIMPAN DATA LOGIN (WAJIB)
           box.write("token", sessionKey);
-          print("🔐 TOKEN DISIMPAN: ${box.read("token")}");
+          box.write("nomor", nik);          // fallback sementara
+          box.write("norm", "10027878");    // fallback RM
 
-          // UPDATE STATUS LOGIN
+          print("🔐 TOKEN: ${box.read("token")}");
+          print("📞 NOMOR: ${box.read("nomor")}");
+          print("🧾 NORM : ${box.read("norm")}");
+
           Get.find<AuthController>().isLoggedIn.value = true;
         }
 
-        // MASUK KE HOME PRIVATE
         Get.offAllNamed(AppRoutes.home1);
       } else {
-        Get.snackbar("OTP Salah", data["message"] ?? "Kode OTP salah");
+        Get.snackbar("OTP Salah", data["message"] ?? "OTP tidak valid");
       }
     } catch (e) {
       Get.snackbar("Error", e.toString());
@@ -105,30 +90,18 @@ class OtpController extends GetxController {
     }
   }
 
-  // ============================================================
-  // 3) KIRIM ULANG OTP
-  // ============================================================
+  // ================= RESEND OTP =================
   Future<void> resendOtp(String nik) async {
     try {
       isResending.value = true;
 
-      final url = Uri.parse('$baseUrl/otp');
-
-      final response = await http.post(
-        url,
+      await http.post(
+        Uri.parse('$baseUrl/otp'),
         headers: headers,
         body: jsonEncode({"nik": nik.trim()}),
       );
 
-      print("📥 RESEND OTP RESPONSE: ${response.body}");
-
-      final data = jsonDecode(response.body);
-
-      if (data["status"] == "success") {
-        Get.snackbar("Sukses", "OTP baru berhasil dikirim");
-      } else {
-        Get.snackbar("Gagal", data["message"] ?? "Gagal kirim ulang OTP");
-      }
+      Get.snackbar("Sukses", "OTP berhasil dikirim ulang");
     } catch (e) {
       Get.snackbar("Error", e.toString());
     } finally {

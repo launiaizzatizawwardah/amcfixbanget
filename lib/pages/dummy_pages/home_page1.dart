@@ -5,6 +5,8 @@ import '../../controllers/home1_controller.dart';
 import '../../controllers/home_controller.dart';
 import '../../routes/app_routes.dart';
 
+
+
 // Pages
 import '../dummy_pages/riwayat_rekam_medis_page.dart';
 import '../dummy_pages/layanan_page.dart';
@@ -166,7 +168,9 @@ class HomePage1 extends StatelessWidget {
                     ),
                   ),
                   TextButton(
-                    onPressed: () {},
+                    onPressed: () {
+                       Get.toNamed(AppRoutes.layanan);
+                    },
                     child: const Text(
                       'Lihat semua',
                       style: TextStyle(
@@ -209,7 +213,7 @@ class HomePage1 extends StatelessWidget {
                       padding: const EdgeInsets.only(right: 12),
                       child: ServiceCard(
                         title: layanan.nama,
-                        subtitle: layanan.deskripsi,
+                        subtitle: _cleanHtml(layanan.deskripsi),
                         price: layanan.harga,
                         imageUrl: layanan.fotoUtama,
                       ),
@@ -224,6 +228,11 @@ class HomePage1 extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  String _cleanHtml(String html) {
+    final regex = RegExp(r'<[^>]*>', multiLine: true, caseSensitive: false);
+    return html.replaceAll(regex, '').replaceAll('&nbsp;', ' ').trim();
   }
 
   // ======================= HEADER =============================
@@ -264,7 +273,18 @@ class HomePage1 extends StatelessWidget {
             ],
           ),
         ),
-        const Icon(Icons.support_agent, size: 28, color: Colors.black87),
+        InkWell(
+  onTap: () {
+    Get.toNamed(AppRoutes.emergency);
+  },
+  borderRadius: BorderRadius.circular(50),
+  child: const Icon(
+    Icons.support_agent,
+    size: 28,
+    color: Colors.black87,
+  ),
+),
+
       ],
     );
   }
